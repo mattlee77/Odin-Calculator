@@ -33,8 +33,8 @@ function operate(op, first, second) {
         case '*':
             return multiply(first, second);
         case '/':
-            return divide(first, second);
-        default:
+            return Math.round(divide(first, second) * 100) / 100;;
+        default:    
             return 'Error: Invalid operator';
     }
 }
@@ -43,30 +43,42 @@ const firstNumberDisplay = document.getElementById('firstNumber');
 
 document.querySelectorAll('.number').forEach(button => {
     button.addEventListener('click', () => {
-        currentNumber = '';
-        currentNumber += button.textContent;
-        firstNumberDisplay.textContent = currentNumber;
+        if (state === 'initial' || state === 'second') {
+            currentNumber += button.textContent;
+            firstNumberDisplay.textContent = currentNumber;
+        } else if (state === 'end') {
+            currentNumber = '';
+            currentNumber += button.textContent;
+            firstNumberDisplay.textContent = currentNumber;
+            state = 'initial';
+        }
         
     });
 });
 
-let counter = 0;
+let state = 'initial';
 document.querySelectorAll('.op').forEach(button => {
     button.addEventListener('click', () => {
         
-        if (currentNumber && counter === 0) {
+        if (currentNumber && state === 'initial') {
             storedNumber = currentNumber;
             currentNumber = '';
             operator = button.textContent;
-            counter += 1;
-        } else if (currentNumber && counter > 0) {
+            //second calc
+            state = 'second';
+        } else if (currentNumber && state === 'second') {
             //shows the result after second operator
-            let result = operate(operator, currentNumber, storedNumber);
+            let result = operate(operator, storedNumber, currentNumber);
             firstNumberDisplay.textContent = result;
             //reassign the operator to the new one clicked
             operator = button.textContent;
             //keep the result for next operation
             storedNumber = result.toString();
+            currentNumber = '';
+        } else if (state === 'end') {
+            operator = button.textContent;
+            storedNumber = currentNumber;
+            state = 'second';
             currentNumber = '';
         }
     })
@@ -77,7 +89,7 @@ document.querySelector('#equal').addEventListener('click', () => {
     if (storedNumber && currentNumber && operator) {
         if (operator === '/' && currentNumber === '0') {
             firstNumberDisplay.textContent = 'Error: Division by zero';
-            counter = 0;
+            state = 'initial';
         }
         else {
             const result = operate(
@@ -89,7 +101,7 @@ document.querySelector('#equal').addEventListener('click', () => {
             currentNumber = result.toString();
             storedNumber = '';
             operator = '';
-            counter = 0;
+            state = 'end';
         }
 
         }
@@ -101,7 +113,7 @@ document.querySelector('#clear').addEventListener('click', () => {
     storedNumber = '';
     operator = '';
     firstNumberDisplay.textContent = '0';
-    counter = 0;
+    state = 'initial';
 });
 
 
