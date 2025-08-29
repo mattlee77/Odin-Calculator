@@ -17,7 +17,6 @@ function divide(a, b) {
         return a / b;
     }
 }
-console.log(divide(2, 3)); // Output: 5
 
 let currentNumber = '';
 let storedNumber = '';
@@ -44,26 +43,41 @@ const firstNumberDisplay = document.getElementById('firstNumber');
 
 document.querySelectorAll('.number').forEach(button => {
     button.addEventListener('click', () => {
+        currentNumber = '';
         currentNumber += button.textContent;
         firstNumberDisplay.textContent = currentNumber;
         
     });
 });
 
+let counter = 0;
 document.querySelectorAll('.op').forEach(button => {
     button.addEventListener('click', () => {
-        if (currentNumber) {
+        
+        if (currentNumber && counter === 0) {
             storedNumber = currentNumber;
             currentNumber = '';
             operator = button.textContent;
+            counter += 1;
+        } else if (currentNumber && counter > 0) {
+            //shows the result after second operator
+            let result = operate(operator, currentNumber, storedNumber);
+            firstNumberDisplay.textContent = result;
+            //reassign the operator to the new one clicked
+            operator = button.textContent;
+            //keep the result for next operation
+            storedNumber = result.toString();
+            currentNumber = '';
         }
     })
 })
+
 
 document.querySelector('#equal').addEventListener('click', () => {
     if (storedNumber && currentNumber && operator) {
         if (operator === '/' && currentNumber === '0') {
             firstNumberDisplay.textContent = 'Error: Division by zero';
+            counter = 0;
         }
         else {
             const result = operate(
@@ -75,6 +89,7 @@ document.querySelector('#equal').addEventListener('click', () => {
             currentNumber = result.toString();
             storedNumber = '';
             operator = '';
+            counter = 0;
         }
 
         }
@@ -86,6 +101,7 @@ document.querySelector('#clear').addEventListener('click', () => {
     storedNumber = '';
     operator = '';
     firstNumberDisplay.textContent = '0';
+    counter = 0;
 });
 
 
